@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY HEART ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#ffe1eb,#ff9fbd);
+ color:#71334c;
+ text-align:center;
+}
+header{padding:35px 15px;color:#fff}
+header h1{font-size:44px;margin:0}
+.container{max-width:850px;margin:auto;padding:15px}
+.types{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.type{
+ background:white;
+ padding:20px 8px;
+ border-radius:18px;
+ border:2px solid transparent;
+ cursor:pointer;
+}
+.type.selected{border-color:#ff3979;background:#fff1f6}
+.type span{font-size:32px}
+.type h3{font-size:15px;margin:9px 0 0}
+.card{
+ background:white;
+ border-radius:22px;
+ padding:23px;
+ margin-top:22px;
+ box-shadow:0 8px 25px #b84d7130;
+}
+input,textarea{
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border:1px solid #f2bfd0;
+ border-radius:12px;
+ font-size:16px;
+}
+button{
+ border:0;
+ background:#ff477e;
+ color:white;
+ padding:13px 20px;
+ border-radius:12px;
+ font-size:15px;
+ cursor:pointer;
+ margin:5px;
+}
+.price{font-size:27px;color:#ff477e;font-weight:bold}
+#preview{
+ display:none;
+ background:#fff4f8;
+ border-radius:18px;
+ padding:20px;
+ margin-top:20px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.heart{
+ position:fixed;
+ bottom:-40px;
+ pointer-events:none;
+ animation:float 5s linear forwards;
+ z-index:5;
+}
+@keyframes float{
+ to{transform:translateY(-110vh) rotate(360deg);opacity:0}
+}
+footer{padding:25px;color:white}
+</style>
+</head>
+<body>
+
+<header>
+<h1>MY HEART ❤️</h1>
+<p>Сэтгэлийн үгээ хамгийн нандин байдлаар илгээ</p>
+</header>
+
+<div class="container">
+
+<h2>💌 Захидлын төрлөө сонго</h2>
+
+<div class="types" id="types">
+<div class="type selected" data-type="Хайрын захиа" data-icon="❤️">
+<span>❤️</span><h3>Хайрын захиа</h3>
+</div>
+<div class="type" data-type="Болзооны урилга" data-icon="🌹">
+<span>🌹</span><h3>Болзооны урилга</h3>
+</div>
+<div class="type" data-type="Төрсөн өдрийн захиа" data-icon="🎂">
+<span>🎂</span><h3>Төрсөн өдрийн захиа</h3>
+</div>
+<div class="type" data-type="Талархлын захиа" data-icon="💗">
+<span>💗</span><h3>Талархлын захиа</h3>
+</div>
+<div class="type" data-type="Уучлалт гуйх захиа" data-icon="🌷">
+<span>🌷</span><h3>Уучлалт гуйх</h3>
+</div>
+<div class="type" data-type="Найзын захиа" data-icon="🫶">
+<span>🫶</span><h3>Найзын захиа</h3>
+</div>
+<div class="type" data-type="Ойн баярын захиа" data-icon="🎉">
+<span>🎉</span><h3>Ойн баярын захиа</h3>
+</div>
+<div class="type" data-type="Урам зоригийн захиа" data-icon="✨">
+<span>✨</span><h3>Урам зоригийн захиа</h3>
+</div>
+</div>
+
+<div class="card">
+<h2 id="formTitle">❤️ Хайрын захиа</h2>
+
+<input id="sender" placeholder="Таны нэр">
+<input id="receiver" placeholder="Хүлээн авагчийн нэр">
+
+<textarea id="message" rows="7"
+placeholder="Сэтгэлийн үгээ энд бичээрэй..."></textarea>
+
+<p class="price">2,500₮</p>
+<p>Нэг захидлын үнэ</p>
+
+<button id="previewBtn">💌 Захидлаа харах</button>
+<button id="musicBtn">🎵 Ая тоглуулах</button>
+
+<div id="preview">
+<h2 id="previewTitle"></h2>
+<p id="previewSender"></p>
+<p id="previewMessage"></p>
+<p id="previewReceiver"></p>
+<button onclick="closePreview()">Буцах</button>
+</div>
+
+<p style="font-size:12px;color:#999">
+Одоогоор төлбөрийн систем болон захидал хадгалах үйлчилгээ холбогдоогүй.
+</p>
+</div>
+</div>
+
+<footer>© 2026 MY HEART ❤️</footer>
+
+<script>
+"use strict";
+
+let selectedType="Хайрын захиа";
+let selectedIcon="❤️";
+let audioContext=null;
+let musicTimer=null;
+let musicOn=false;
+let noteIndex=0;
+
+const melodies={
+ "Хайрын захиа":[523,659,784,659,587,698,784,659],
+ "Болзооны урилга":[392,494,587,494,440,523,587,494],
+ "Төрсөн өдрийн захиа":[523,523,587,523,698,659,523,523],
+ "Талархлын захиа":[440,523,587,659,587,523,440,523],
+ "Уучлалт гуйх захиа":[392,440,494,523,494,440,392,440],
+ "Найзын захиа":[523,587,659,784,659,587,523,587],
+ "Ойн баярын захиа":[440,523,659,784,659,523,440,523],
+ "Урам зоригийн захиа":[523,659,784,880,784,659,523,659]
+};
+
+const types=document.querySelectorAll(".type");
+
+types.forEach(function(item){
+ item.addEventListener("click",function(){
+  types.forEach(x=>x.classList.remove("selected"));
+  item.classList.add("selected");
+  selectedType=item.dataset.type;
+  selectedIcon=item.dataset.icon;
+  document.getElementById("formTitle").textContent=
+    selectedIcon+" "+selectedType;
+  stopMusic();
+ });
+});
+
+function playNote(){
+ if(!musicOn || !audioContext)return;
+
+ const melody=melodies[selectedType];
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+
+ osc.type="sine";
+ osc.frequency.value=melody[noteIndex%melody.length];
+
+ gain.gain.setValueAtTime(0.001,audioContext.currentTime);
+ gain.gain.exponentialRampToValueAtTime(
+  0.045,audioContext.currentTime+0.1
+ );
+ gain.gain.exponentialRampToValueAtTime(
+  0.001,audioContext.currentTime+0.8
+ );
+
+ osc.connect(gain);
+ gain.connect(audioContext.destination);
+ osc.start();
+ osc.stop(audioContext.currentTime+0.85);
+ noteIndex++;
+}
+
+async function toggleMusic(){
+ try{
+  if(!audioContext){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)throw new Error("Аудио дэмжигдэхгүй байна");
+   audioContext=new Audio();
+  }
+
+  if(audioContext.state==="suspended"){
+   await audioContext.resume();
+  }
+
+  if(musicOn){
+   stopMusic();
+  }else{
+   musicOn=true;
+   noteIndex=0;
+   playNote();
+   musicTimer=setInterval(playNote,900);
+   document.getElementById("musicBtn").textContent="⏸ Ая зогсоох";
+  }
+ }catch(error){
+  alert("Ая тоглуулах боломжгүй байна. Дахин оролдоно уу.");
+ }
+}
+
+function stopMusic(){
+ musicOn=false;
+ if(musicTimer!==null){
+  clearInterval(musicTimer);
+  musicTimer=null;
+ }
+ document.getElementById("musicBtn").textContent="🎵 Ая тоглуулах";
+}
+
+function createHearts(){
+ for(let i=0;i<15;i++){
+  setTimeout(function(){
+   const heart=document.createElement("div");
+   heart.className="heart";
+   heart.textContent=["❤️","💕","💗","💖"][Math.floor(Math.random()*4)];
+   heart.style.left=Math.random()*95+"vw";
+   heart.style.fontSize=(18+Math.random()*20)+"px";
+   document.body.appendChild(heart);
+   setTimeout(()=>heart.remove(),5500);
+  },i*120);
+ }
+}
+
+function closePreview(){
+ document.getElementById("preview").style.display="none";
+}
+
+document.getElementById("previewBtn").addEventListener("click",function(){
+ const sender=document.getElementById("sender").value.trim();
+ const receiver=document.getElementById("receiver").value.trim();
+ const message=document.getElementById("message").value.trim();
+
+ if(!sender||!receiver||!message){
+  alert("Бүх хэсгийг бөглөнө үү ❤️");
+  return;
+ }
+
+ document.getElementById("previewTitle").textContent=
+  selectedIcon+" "+selectedType;
+ document.getElementById("previewSender").textContent=
+  "Илгээгч: "+sender;
+ document.getElementById("previewMessage").textContent=message;
+ document.getElementById("previewReceiver").textContent=
+  "Хэнд: "+receiver;
+
+ document.getElementById("preview").style.display="block";
+ createHearts();
+});
+
+document.getElementById("musicBtn").addEventListener("click",toggleMusic);
+</script>
+</body>
+</html>
